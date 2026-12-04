@@ -1,4 +1,3 @@
-export const TREE_TABLE_STYLES: string = /* css */ `
 :host {
   display: block;
 }
@@ -187,4 +186,3 @@ export const TREE_TABLE_STYLES: string = /* css */ `
   vertical-align: top;
   cursor: default;
 }
-`.trim();

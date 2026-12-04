@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "*.css"
+  ],
   "main": "./dist/lib/tui-grid-tree.cjs",
   "module": "./dist/lib/tui-grid-tree.js",
   "types": "./dist/lib/index.d.ts",
@@ -13,6 +15,8 @@
       "import": "./dist/lib/tui-grid-tree.js",
       "require": "./dist/lib/tui-grid-tree.cjs"
     },
+    "./styles.css": "./dist/lib/tui-grid-tree.css",
+    "./tui-grid-tree.css": "./dist/lib/tui-grid-tree.css",
     "./browser": "./dist/lib/tui-grid-tree.iife.js"
   },
   "files": [
@@ -21,7 +25,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build && npm run build:lib",
-    "build:lib": "vite build --config vite.lib.config.ts && tsc -p tsconfig.lib.json",
+    "build:lib": "vite build --config vite.lib.config.ts && tsc -p tsconfig.lib.json && node --input-type=module -e \"import { copyFileSync } from 'node:fs'; copyFileSync('src/lib/tui-grid-tree.css', 'dist/lib/tui-grid-tree.css');\"",
     "preview": "vite preview",
     "test": "vitest run"
   },

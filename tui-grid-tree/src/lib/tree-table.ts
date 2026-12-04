@@ -1,4 +1,3 @@
-import { ensureTreeTableStyles } from "./style-injector";
 import type { Column, TreeNode, VisibleRow } from "./tree-model";
 import { TreeRenderer } from "./tree-renderer";
 import { TreeState } from "./tree-state";
@@ -9,6 +8,8 @@ import { TreeState } from "./tree-state";
  * Cells are plain DOM text nodes, so the browser's native drag selection
  * highlights text inside a cell. Mouse handlers do not call preventDefault
  * on cell content.
+ *
+ * Styles are provided separately via `tui-grid-tree.css`.
  */
 export class TreeTable {
   private readonly state: TreeState;
@@ -19,7 +20,6 @@ export class TreeTable {
     columns: Column[],
     roots: TreeNode[],
   ) {
-    ensureTreeTableStyles(container);
     this.state = new TreeState(roots);
     this.renderer = new TreeRenderer(container, columns, (id) => this.toggle(id));
     this.render();

@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { STYLE_MARKER_ATTR, TREE_TABLE_STYLES } from "./style-injector";
 import type { Column, TreeNode } from "./tree-model";
 import {
   TREE_TABLE_TAG_NAME,
@@ -36,19 +35,37 @@ describe("TreeTableElement", () => {
     expect(customElements.get(TREE_TABLE_TAG_NAME)).toBe(TreeTableElement);
   });
 
-  it("renders inside an open ShadowRoot with isolated styles that do not leak into document.head", () => {
+  it("auto-links an external tui-grid-tree.css stylesheet into ShadowRoot without injecting styles into document.head", () => {
+    const pageLink = document.createElement("link");
+    pageLink.rel = "stylesheet";
+    pageLink.href = "../dist/lib/tui-grid-tree.css";
+    document.head.appendChild(pageLink);
+
     const el = document.createElement(TREE_TABLE_TAG_NAME) as TreeTableElement;
     document.body.appendChild(el);
     el.columns = columns;
     el.roots = roots;
 
     expect(el.shadowRoot).not.toBeNull();
-    const shadowStyles = el.shadowRoot!.querySelectorAll(`style[${STYLE_MARKER_ATTR}]`);
-    expect(shadowStyles).toHaveLength(1);
-    expect(shadowStyles[0].textContent).toBe(TREE_TABLE_STYLES);
-    expect(shadowStyles[0].textContent).toContain(".tui-tree-table");
-    expect(document.head.querySelector(`style[${STYLE_MARKER_ATTR}]`)).toBeNull();
+    const shadowLink = el.shadowRoot!.querySelector<HTMLLinkElement>('link[rel="stylesheet"]');
+    expect(shadowLink).not.toBeNull();
+    expect(shadowLink!.getAttribute("href")).toBe("../dist/lib/tui-grid-tree.css");
+    expect(document.head.querySelectorAll("style")).toHaveLength(0);
     expect(getRowIds(el)).toEqual(["p"]);
+  });
+
+  it("supports an explicit stylesheet attribute and property on the custom element", () => {
+    const el = document.createElement(TREE_TABLE_TAG_NAME) as TreeTableElement;
+    el.setAttribute("stylesheet", "./assets/custom-tree.css");
+    document.body.appendChild(el);
+
+    const firstLink = el.shadowRoot!.querySelector<HTMLLinkElement>('link[rel="stylesheet"]');
+    expect(firstLink?.getAttribute("href")).toBe("./assets/custom-tree.css");
+
+    el.stylesheet = "./assets/v2-tree.css";
+    const updatedLinks = el.shadowRoot!.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]');
+    expect(updatedLinks).toHaveLength(1);
+    expect(updatedLinks[0].getAttribute("href")).toBe("./assets/v2-tree.css");
   });
 
   it("toggles rows via Shadow DOM clicks and preserves shadowRoot.activeElement focus", () => {

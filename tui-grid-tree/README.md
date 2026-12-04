@@ -1,32 +1,36 @@
 # tui-grid-tree
 
-Thư viện tree table thuần TypeScript (0 runtime dependencies), tự đóng gói CSS (không cần import file `.css` riêng), có đường kẻ nhánh tree, giữ nguyên chọn chữ tự nhiên bằng chuột, và hỗ trợ cả Light DOM (`TreeTable`) lẫn Shadow DOM Web Component (`<tui-tree-table>`).
+Thư viện tree table thuần TypeScript (0 runtime dependencies), **tách rời hoàn toàn file CSS và JS** để dễ tái sử dụng cho static web app và JS/TS module, có đường kẻ nhánh tree màu nổi, hỗ trợ ghi chú nhiều dòng căn trên-trái, giữ nguyên chọn chữ tự nhiên bằng chuột, và hỗ trợ cả Light DOM (`TreeTable`) lẫn Shadow DOM Web Component (`<tui-tree-table>`).
 
 ## Build
 
 ```bash
 npm run build      # Build cả static demo (dist/) và thư viện (dist/lib/)
-npm run build:lib  # Chỉ build thư viện (ESM, CJS, IIFE + .d.ts) vào dist/lib/
+npm run build:lib  # Chỉ build thư viện (CSS + ESM, CJS, IIFE + .d.ts) vào dist/lib/
 npm run dev        # Chạy dev server
 npm run preview    # Xem trước bản static build trong dist/
 npm test           # Chạy unit tests
 ```
 
-Sau khi chạy `npm run build`, thư mục `dist/lib/` gồm:
+Sau khi chạy `npm run build`, thư mục `dist/lib/` gồm các file tách rời sẵn sàng tái sử dụng:
 
-- `tui-grid-tree.iife.js` — file đơn cho static site dùng thẻ `<script src="...">` (gắn biến toàn cục `window.TuiGridTree`, chạy được cả khi mở trực tiếp `file://`).
-- `tui-grid-tree.js` — ES Module cho bundler (Vite, Webpack, Rollup, esbuild) hoặc static site dùng `<script type="module">`.
+- `tui-grid-tree.css` — stylesheet thuần, tách riêng khỏi JS (dùng `<link rel="stylesheet">` hoặc `import "tui-grid-tree/styles.css"`).
+- `tui-grid-tree.iife.js` — JS thuần cho static web app dùng thẻ `<script src="...">` (gắn `window.TuiGridTree`, chạy được cả `file://`).
+- `tui-grid-tree.js` — ES Module JS thuần cho bundler hoặc `<script type="module">`.
 - `tui-grid-tree.cjs` — CommonJS cho `require(...)`.
 - `index.d.ts` — TypeScript type declarations.
 
 ---
 
-## 1. Dùng cho Static Site bằng `<script>` (không cần bundler, chạy được cả `file://`)
+## 1. Tái sử dụng cho Static Web App bằng `<link>` + `<script>` (chạy được cả `file://`)
 
-Copy file `dist/lib/tui-grid-tree.iife.js` vào static site của bạn:
+Copy 2 file `dist/lib/tui-grid-tree.css` và `dist/lib/tui-grid-tree.iife.js` vào dự án static của bạn:
 
 ```html
+<link rel="stylesheet" href="./tui-grid-tree.css" />
+
 <div id="app"></div>
+
 <script src="./tui-grid-tree.iife.js"></script>
 <script>
   const columns = [
@@ -48,17 +52,19 @@ Copy file `dist/lib/tui-grid-tree.iife.js` vào static site của bạn:
 ```
 
 Xem ví dụ hoàn chỉnh:
-- [examples/static-demo.html](./examples/static-demo.html) — trang demo static đầy đủ (70 dòng, 5 cấp lồng nhau, ghi chú 3 dòng, chuyển đổi trực tiếp giữa Light DOM và Web Component `<tui-tree-table>`).
-- [examples/static-script.html](./examples/static-script.html) — ví dụ tối giản dùng thẻ `<script>`.
+- [examples/static-demo.html](./examples/static-demo.html) — trang demo static đầy đủ tách rời HTML / CSS ([static-demo.css](./examples/static-demo.css)) / Data ([static-demo-data.js](./examples/static-demo-data.js)) / App JS ([static-demo.js](./examples/static-demo.js)) với 70 dòng, 5 cấp lồng nhau, ghi chú 3 dòng, chuyển đổi trực tiếp giữa Light DOM và Web Component `<tui-tree-table>`.
+- [examples/static-script.html](./examples/static-script.html) — ví dụ tối giản dùng `<link>` + `<script>`.
 
 ---
 
 ## 2. Dùng cho Static Site bằng ES Module (`<script type="module">`)
 
-Copy file `dist/lib/tui-grid-tree.js` lên static host (GitHub Pages, Netlify, Cloudflare Pages, Nginx, S3...):
+Copy 2 file `dist/lib/tui-grid-tree.css` và `dist/lib/tui-grid-tree.js` lên static host:
 
 ```html
+<link rel="stylesheet" href="./tui-grid-tree.css" />
 <div id="app"></div>
+
 <script type="module">
   import { TreeTable } from "./tui-grid-tree.js";
 
@@ -76,6 +82,7 @@ Xem ví dụ hoàn chỉnh: [examples/static-module.html](./examples/static-modu
 **ESM:**
 
 ```ts
+import "tui-grid-tree/styles.css";
 import { TreeTable, defineTreeTableElement, type Column, type TreeNode } from "tui-grid-tree";
 
 const table = new TreeTable(container, columns, roots);
@@ -90,10 +97,12 @@ const { TreeTable, defineTreeTableElement } = require("tui-grid-tree");
 
 ---
 
-## 4. Dùng dạng Web Component (`<tui-tree-table>` — cô lập CSS bằng Shadow DOM)
+## 4. Dùng dạng Web Component (`<tui-tree-table>` — Shadow DOM)
+
+`<tui-tree-table>` tự động nhận `<link rel="stylesheet" href="...tui-grid-tree.css">` đã gắn trong trang, hoặc bạn có thể chỉ định đường dẫn CSS tường minh qua thuộc tính `stylesheet`:
 
 ```html
-<tui-tree-table id="tree"></tui-tree-table>
+<tui-tree-table id="tree" stylesheet="./tui-grid-tree.css"></tui-tree-table>
 <script type="module">
   import { defineTreeTableElement } from "./tui-grid-tree.js";
 
@@ -107,7 +116,7 @@ const { TreeTable, defineTreeTableElement } = require("tui-grid-tree");
 
 ## 5. Tùy biến giao diện bằng CSS Custom Properties
 
-Có thể ghi đè trực tiếp trên container hoặc thẻ `<tui-tree-table>`:
+Có thể ghi đè trực tiếp trong file CSS của ứng dụng:
 
 ```css
 tui-tree-table,

@@ -11,4 +11,3 @@ export {
   TreeTableElement,
   defineTreeTableElement,
 } from "./lib/tree-table-element";
-export { TREE_TABLE_STYLES } from "./lib/style-injector";

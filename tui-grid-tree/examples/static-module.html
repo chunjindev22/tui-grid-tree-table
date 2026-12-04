@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>tui-grid-tree — Static ES Module Example</title>
+    <link rel="stylesheet" href="../dist/lib/tui-grid-tree.css" />
     <style>
       body {
         margin: 0;
@@ -54,7 +55,7 @@
       </section>
     </main>
 
-    <!-- Native browser ES module (serve over any static HTTP server, no bundler needed) -->
+    <!-- Native browser ES module (CSS loaded via <link> in <head>, serve over any static HTTP server) -->
     <script type="module">
       import { TreeTable, defineTreeTableElement } from "../dist/lib/tui-grid-tree.js";
 

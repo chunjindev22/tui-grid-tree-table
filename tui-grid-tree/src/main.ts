@@ -1,3 +1,4 @@
+import "./lib/tui-grid-tree.css";
 import "./styles.css";
 import { demoColumns, demoRoots } from "./demo/sample-data";
 import type { TreeNode } from "./tree-model";

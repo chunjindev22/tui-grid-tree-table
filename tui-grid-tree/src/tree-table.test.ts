@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { STYLE_MARKER_ATTR, TREE_TABLE_STYLES } from "./lib/style-injector";
 import type { Column, TreeNode } from "./tree-model";
 import { TreeTable } from "./tree-table";
 
@@ -54,22 +53,11 @@ describe("TreeTable", () => {
     expect(rowIds()).toEqual(["p"]);
   });
 
-  it("injects isolated styles once into document.head and re-injects if removed", () => {
+  it("does not inject inline style tags into document.head (styles live separately in tui-grid-tree.css)", () => {
     document.head.innerHTML = "";
-    const secondContainer = document.createElement("div");
-    document.body.appendChild(secondContainer);
-
     new TreeTable(container, columns, roots);
-    new TreeTable(secondContainer, columns, roots);
-
-    const styleTags = document.head.querySelectorAll(`style[${STYLE_MARKER_ATTR}]`);
-    expect(styleTags).toHaveLength(1);
-    expect(styleTags[0].textContent).toBe(TREE_TABLE_STYLES);
-    expect(styleTags[0].textContent).toContain(".tui-tree-table");
-
-    styleTags[0].remove();
-    new TreeTable(secondContainer, columns, roots);
-    expect(document.head.querySelectorAll(`style[${STYLE_MARKER_ATTR}]`)).toHaveLength(1);
+    expect(document.head.querySelectorAll("style")).toHaveLength(0);
+    expect(container.querySelector(".tui-tree-table > table.tree-table")).not.toBeNull();
   });
 
   it("renders accessible toggles for parent rows and decorative spacers for leaves", () => {
@@ -238,9 +226,5 @@ describe("TreeTable", () => {
     const noteText = noteCell.querySelector(".cell-text")!;
     expect(noteText.textContent).toBe(multiLineNote);
     expect(noteCell.querySelector("br")).toBeNull();
-    expect(TREE_TABLE_STYLES).toContain("white-space: pre-line;");
-    expect(TREE_TABLE_STYLES).toContain("vertical-align: top;");
-    expect(TREE_TABLE_STYLES).toContain("text-align: left;");
-    expect(TREE_TABLE_STYLES).toContain("--tui-tree-branch-y");
   });
 });
