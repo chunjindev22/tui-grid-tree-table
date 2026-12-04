@@ -1,81 +1,62 @@
 import "./styles.css";
-import type { Column, TreeNode } from "./tree-model";
+import { demoColumns, demoRoots } from "./demo/sample-data";
+import type { TreeNode } from "./tree-model";
 import { TreeTable } from "./tree-table";
 
-const columns: Column[] = [
-  { key: "name", title: "Tên", tree: true },
-  { key: "size", title: "Kích thước" },
-  { key: "type", title: "Loại" },
-  { key: "note", title: "Ghi chú" },
-];
+function createControlButton(label: string, onClick: () => void): HTMLButtonElement {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = label;
+  button.addEventListener("click", onClick);
+  return button;
+}
 
-const roots: TreeNode[] = [
-  {
-    id: "docs",
-    cells: { name: "Tài liệu", size: "—", type: "Thư mục", note: "Dự án chính" },
-    children: [
-      {
-        id: "docs-spec",
-        cells: { name: "Đặc tả yêu cầu.md", size: "12 KB", type: "Markdown", note: "Bản nháp v2" },
-      },
-      {
-        id: "docs-api",
-        cells: { name: "API", size: "—", type: "Thư mục", note: "Tài liệu endpoint" },
-        children: [
-          {
-            id: "docs-api-auth",
-            cells: { name: "auth.http", size: "3 KB", type: "HTTP", note: "POST /login: lỗi 401 khi sai mật khẩu" },
-          },
-          {
-            id: "docs-api-users",
-            cells: { name: "users.http", size: "5 KB", type: "HTTP", note: "CRUD người dùng" },
-          },
-        ],
-      },
-    ],
-  },
-  {
-    id: "src",
-    cells: { name: "Mã nguồn", size: "—", type: "Thư mục", note: "Thư mục gốc" },
-    children: [
-      {
-        id: "src-main",
-        cells: { name: "main.ts", size: "1 KB", type: "TypeScript", note: "Điểm vào ứng dụng" },
-      },
-      {
-        id: "src-utils",
-        cells: { name: "utils", size: "—", type: "Thư mục", note: "Hàm tiện ích dùng chung" },
-        children: [
-          {
-            id: "src-utils-format",
-            cells: { name: "format.ts", size: "2 KB", type: "TypeScript", note: "Định dạng ngày và số tiền" },
-          },
-        ],
-      },
-    ],
-  },
-  {
-    id: "readme",
-    cells: { name: "README.md", size: "800 B", type: "Markdown", note: "Kéo chuột để chọn chữ trong ô" },
-  },
-];
+function measureTree(nodes: readonly TreeNode[], depth = 1): { total: number; maxDepth: number } {
+  let total = 0;
+  let maxDepth = nodes.length > 0 ? depth : 0;
+  for (const node of nodes) {
+    total += 1;
+    if (node.children?.length) {
+      const sub = measureTree(node.children, depth + 1);
+      total += sub.total;
+      if (sub.maxDepth > maxDepth) {
+        maxDepth = sub.maxDepth;
+      }
+    }
+  }
+  return { total, maxDepth };
+}
 
 const container = document.getElementById("app");
 if (!container) {
   throw new Error("Missing #app element");
 }
 
-const table = new TreeTable(container, columns, roots);
+const table = new TreeTable(container, demoColumns, demoRoots);
+table.expandAll();
+
+const { total, maxDepth } = measureTree(demoRoots);
+const stats = document.createElement("span");
+stats.className = "stats";
+
+const updateStats = (): void => {
+  stats.textContent = `Đang hiển thị ${table.visibleRows().length} / ${total} dòng • ${maxDepth} cấp`;
+};
+updateStats();
+
+container.addEventListener("click", () => updateStats());
 
 const controls = document.createElement("div");
 controls.className = "controls";
-const expandButton = document.createElement("button");
-expandButton.type = "button";
-expandButton.textContent = "Mở tất cả";
-expandButton.addEventListener("click", () => table.expandAll());
-const collapseButton = document.createElement("button");
-collapseButton.type = "button";
-collapseButton.textContent = "Thu gọn tất cả";
-collapseButton.addEventListener("click", () => table.collapseAll());
-controls.append(expandButton, collapseButton);
+controls.append(
+  createControlButton("Mở tất cả", () => {
+    table.expandAll();
+    updateStats();
+  }),
+  createControlButton("Thu gọn tất cả", () => {
+    table.collapseAll();
+    updateStats();
+  }),
+  stats,
+);
 container.before(controls);

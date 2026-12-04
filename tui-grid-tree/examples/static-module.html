@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>tui-grid-tree — Static ES Module Example</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 32px 24px;
+        font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+        background: #f4f6f9;
+        color: #1f2933;
+      }
+      main {
+        max-width: 960px;
+        margin: 0 auto;
+        display: grid;
+        gap: 28px;
+      }
+      h1,
+      h2 {
+        margin: 0 0 12px;
+      }
+      .controls {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .controls button {
+        padding: 6px 12px;
+        font: inherit;
+        background: #fff;
+        border: 1px solid #e3e8ef;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section>
+        <h1>1. TreeTable (&lt;script type="module"&gt;)</h1>
+        <div class="controls">
+          <button id="expand-all" type="button">Mở tất cả</button>
+          <button id="collapse-all" type="button">Thu gọn tất cả</button>
+        </div>
+        <div id="table-root"></div>
+      </section>
+
+      <section>
+        <h2>2. Web Component (&lt;tui-tree-table&gt;)</h2>
+        <tui-tree-table id="wc-root"></tui-tree-table>
+      </section>
+    </main>
+
+    <!-- Native browser ES module (serve over any static HTTP server, no bundler needed) -->
+    <script type="module">
+      import { TreeTable, defineTreeTableElement } from "../dist/lib/tui-grid-tree.js";
+
+      const columns = [
+        { key: "name", title: "Tên", tree: true },
+        { key: "type", title: "Loại" },
+        { key: "note", title: "Ghi chú" },
+      ];
+
+      const roots = [
+        {
+          id: "docs",
+          cells: {
+            name: "Tài liệu",
+            type: "Thư mục",
+            note: "Tài liệu tổng quan\nCập nhật gần nhất: 04/12/2026\nPhụ trách: Nhóm sản phẩm",
+          },
+          children: [
+            {
+              id: "docs-spec",
+              cells: {
+                name: "Đặc tả.md",
+                type: "Markdown",
+                note: "Bản nháp v2\nĐã bổ sung luồng phân quyền\nChờ duyệt lần cuối",
+              },
+            },
+          ],
+        },
+        {
+          id: "readme",
+          cells: {
+            name: "README.md",
+            type: "Markdown",
+            note: "Kéo chuột để chọn chữ trong từng ô\nHỗ trợ nhiều dòng\nKhông cần import thêm file CSS",
+          },
+        },
+      ];
+
+      const table = new TreeTable(document.getElementById("table-root"), columns, roots);
+      table.expandAll();
+
+      document.getElementById("expand-all").addEventListener("click", () => table.expandAll());
+      document.getElementById("collapse-all").addEventListener("click", () => table.collapseAll());
+
+      defineTreeTableElement();
+      const wc = document.getElementById("wc-root");
+      wc.columns = columns;
+      wc.roots = roots;
+      wc.expandAll();
+    </script>
+  </body>
+</html>

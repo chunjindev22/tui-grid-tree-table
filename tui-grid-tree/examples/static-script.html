@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>tui-grid-tree — Static Script Example</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 32px 24px;
+        font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+        background: #f4f6f9;
+        color: #1f2933;
+      }
+      main {
+        max-width: 960px;
+        margin: 0 auto;
+        display: grid;
+        gap: 28px;
+      }
+      h1,
+      h2 {
+        margin: 0 0 12px;
+      }
+      .controls {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .controls button {
+        padding: 6px 12px;
+        font: inherit;
+        background: #fff;
+        border: 1px solid #e3e8ef;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section>
+        <h1>1. TreeTable (Classic &lt;script&gt; / file://)</h1>
+        <div class="controls">
+          <button id="expand-all" type="button">Mở tất cả</button>
+          <button id="collapse-all" type="button">Thu gọn tất cả</button>
+        </div>
+        <div id="table-root"></div>
+      </section>
+
+      <section>
+        <h2>2. Web Component (&lt;tui-tree-table&gt; — Shadow DOM)</h2>
+        <tui-tree-table id="wc-root"></tui-tree-table>
+      </section>
+    </main>
+
+    <!-- Single self-contained file (CSS included): works on file:// and any static host -->
+    <script src="../dist/lib/tui-grid-tree.iife.js"></script>
+    <script>
+      const columns = [
+        { key: "name", title: "Tên", tree: true },
+        { key: "type", title: "Loại" },
+        { key: "note", title: "Ghi chú" },
+      ];
+
+      const roots = [
+        {
+          id: "order-1",
+          cells: {
+            name: "Đơn hàng 00165",
+            type: "Đơn hàng",
+            note: "Khách hàng: Công ty ABC\nTrạng thái: Đang giao\nGhi chú: Giao giờ hành chính",
+          },
+          children: [
+            {
+              id: "item-1",
+              cells: {
+                name: "HP CF252XM MultiPack",
+                type: "Sản phẩm",
+                note: "Số lượng: 2 hộp\nKho xuất: HCM\nBảo hành: 12 tháng",
+              },
+            },
+            {
+              id: "item-2",
+              cells: {
+                name: "HP Color LaserJet Pro",
+                type: "Sản phẩm",
+                note: "Số lượng: 1 máy\nKèm cáp nguồn và mực demo\nKiểm tra tem niêm phong khi nhận",
+              },
+            },
+          ],
+        },
+        {
+          id: "order-2",
+          cells: {
+            name: "Hoàn tiền 00164",
+            type: "Hoàn tiền",
+            note: "Lý do: Đổi mẫu sản phẩm\nĐã xác nhận nhập kho\nHoàn tiền qua chuyển khoản",
+          },
+        },
+      ];
+
+      // 1. Programmatic TreeTable API
+      const table = new TuiGridTree.TreeTable(
+        document.getElementById("table-root"),
+        columns,
+        roots,
+      );
+      table.expandAll();
+
+      document.getElementById("expand-all").addEventListener("click", () => table.expandAll());
+      document.getElementById("collapse-all").addEventListener("click", () => table.collapseAll());
+
+      // 2. Shadow DOM Web Component API
+      TuiGridTree.defineTreeTableElement();
+      const wc = document.getElementById("wc-root");
+      wc.columns = columns;
+      wc.roots = roots;
+      wc.expandAll();
+    </script>
+  </body>
+</html>

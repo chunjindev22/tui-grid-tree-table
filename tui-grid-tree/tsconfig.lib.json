@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "outDir": "./dist/lib",
+    "rootDir": "./src",
+    "types": []
+  },
+  "include": ["src/index.ts", "src/lib/**/*.ts"],
+  "exclude": ["src/**/*.test.ts"]
+}
